@@ -55,7 +55,7 @@ Honesty rules for the grader:
 - Auto-sorted question banks cap assessment at 18 until someone reviews them objective by objective.
 - If the official objective numbering was read from a PDF, cross-check it against a second source (Professor Messer's course-notes index). PDF text extraction scrambled the numbering for both Net+ Domain 3 and A+ Core 1 Domain 3.
 
-## 2b. Report card (updated 17 Nov 2026)
+## 2b. Report card (updated 7 Dec 2026)
 
 | Console | Coverage | Depth | Hands-on | Structure | Assessment | **Now** | What moves it up |
 |---|---|---|---|---|---|---|---|
@@ -66,12 +66,20 @@ Honesty rules for the grader:
 | A+ Range — Core 2 Domain 3 (rebuilt) | 19 | 17 | 18 | 19 | 17 | **90** | 3.2 is pick-labs only (mobile); 3.3 has 15 questions (minimum) — add 3–5 more scenario questions |
 | A+ Range — Core 1, all 5 domains (rebuilt 17 Nov) | 19 | 17 | 18 | 19 | 17 | **90** | 3.6 PSU and 3.8 printer maintenance have calc/order labs, not command tickets (nothing to type for them); hand-review the keyword-sorted old bank |
 | Security+ Range (SY0-701) — rebuilt 18 Nov | 19 | 18 | 18 | 19 | 18 | **92** | 28 objectives / 61 parts (avg 221 words), 100% paired labs and callouts, 28 new terminal labs + calc/order/match labs, 694/694 official terms (incl. an Exam-wording glossary per objective). Assessment 18: bank is hand-tagged per objective at source (not keyword-sorted), 20–38 per objective + bosses + final. Hands-on 18: governance objectives (5.1, 5.3, 5.6) use scenario/calc labs, not command tickets |
-| Cloud Range (15 cert tracks) | 10 | 10 | 10 | 9 | 12 | **51** | One ladder rebuilt by official domain → objective |
+| Cloud Range — AWS Cloud Practitioner CLF-C02 (rebuilt 7 Dec) | 19 | 17 | 18 | 19 | 17 | **90** | 19 objectives (one per official task statement) / 38 parts, avg 191 words, 100% paired labs and callouts, 11 simulated AWS CLI terminal labs + match/calc/order + reused cloud-sim labs, 15–18 questions per objective, 208/208 exam-guide terms, CLF exam simulation kept. Depth 17: two parts per task statement, 3.8 covers many services briefly. Hands-on 18: CLI outputs are fixed, not a live simulator |
+| Cloud Range — every other track (SAA-C03, AWS Pro, Azure, AWS AI, Azure AI, GCP, vendor-neutral AI) | 10 | 10 | 10 | 9 | 12 | **51** | Rebuild by official domain → objective, in the order in section 3 |
 | Code Range — Remote Access track (new, 17 Nov) | 18 | 17 | 19 | 19 | 17 | **90** | 7 lessons, 16 terminal labs (SSH/scp/tunnels/jump hosts/sshd hardening, RDP sessions + enabling, WinRM, support audit, troubleshooting ladders). Assessment 17: bank is new and hand-written but only 15–16 per lesson |
 | Code Range — Windows track (rebuilt, 17 Nov) | 18 | 17 | 19 | 19 | 17 | **90** | 6 lessons, 14 terminal labs (CMD navigation/files/network/admin/redirection, PowerShell help/pipeline/admin/scripts) |
 | Code Range — Active Directory track (converted, 18 Nov) | 18 | 18 | 19 | 19 | 17 | **91** | 9 lessons / 18 parts, original text kept + callouts; 6 AD-simulator labs reused + 23 new terminal labs. Assessment 17: old bank keyword-sorted |
 | Code Range — Linux track (converted, 18 Nov) | 18 | 18 | 19 | 19 | 17 | **91** | 7 lessons / 21 parts; 20 shell-simulator labs reused + 6 new bash terminal labs. Same assessment cap |
-| Code Range — other 7 tracks (Code from Zero, SQL, Python, JS, C++, Git, AI/Fix) | 16 | 14 | 18 | 10 | 12 | **70** | Not in the queue yet: convert the same way (they have the real code runner) |
+| Code Range — Python (converted 7 Dec) | 18 | 18 | 19 | 19 | 17 | **91** | 8 lessons / 21 parts, every part paired with a real code-runner lab; 5 module wrap labs. Assessment 17: old per-stage bank carried with `oldByObj` (on-topic) + quick checks, 18–32 per lesson |
+| Code Range — SQL (converted 7 Dec) | 18 | 18 | 19 | 19 | 17 | **91** | 6 lessons / 17 parts, SQLite labs on every part, index decision lab |
+| Code Range — Git (converted 7 Dec) | 18 | 18 | 19 | 19 | 17 | **91** | 5 lessons / 12 parts, Git-simulator labs on every part, secret-leak response section |
+| Code Range — C++ (converted 7 Dec) | 18 | 18 | 19 | 19 | 17 | **91** | 6 lessons / 18 parts, compiler labs, UB / sanitizer / CMake material |
+| Code Range — JavaScript (converted 7 Dec) | 18 | 17 | 19 | 19 | 17 | **90** | 7 lessons / 19 parts, avg 176 words (depth 17) |
+| Code Range — Code from Zero (converted 7 Dec) | 18 | 17 | 19 | 19 | 17 | **90** | 6 lessons / 15 parts; thin stages z4–z6 expanded with new teaching |
+| Code Range — AI Prompting (converted 7 Dec) | 18 | 18 | 18 | 19 | 17 | **90** | 5 lessons / 13 parts; prompt/RAG labs (hands-on 18: prompt labs are graded by rules, not a live model) |
+| Code Range — Review & Fix (converted 7 Dec) | 18 | 17 | 19 | 19 | 17 | **90** | 5 lessons / 11 parts; defensive security-review module |
 
 Net+ evidence (from `rk-check.js` and `coverage-check.js`): 25 objectives, 101 parts, avg 158 words/part, 88% of parts with a paired lab,
 100% with callouts, 29 simulator/terminal labs, 15+ test questions on every objective, every official bullet found in its objective's lessons.
@@ -108,7 +116,10 @@ Each item is one sitting. Finish, run the checker, push, tick it off here.
   - Module 2 · PowerShell: 2.1 cmdlets and help (Verb-Noun, Get-Help, Get-Command, aliases) · 2.2 objects and the pipeline (Where-Object, Sort-Object, Select-Object, Get-Member, Export-Csv) · 2.3 managing a PC (Get-Service/Restart-Service, Get-WinEvent, Test-NetConnection, Get-NetIPAddress, execution policy, .ps1 scripts).
 - [x] Convert the Active Directory track (ad1–ad9) to parts, 18 Nov — `source/rk-ad.src.js` (+ `ad-sections.json`, original text).
 - [x] Convert the Linux track (lnx1–lnx7) to parts, 18 Nov — `source/rk-lnx.src.js` (+ `lnx-sections.json`).
-- [ ] (added) Convert the remaining Code Range tracks the same way: keep the lesson text via SEC() + `build-sec.py`, add callouts/quick checks, pair parts with the existing `code`/`sh`/`git` labs.
+- [x] Convert the remaining 8 tracks (Code from Zero, Python, JS, SQL, Git, C++, AI Prompting, Review & Fix), 7 Dec — `source/rk-<track>.src.js` (+ `code-sections.json`), one old stage → one objective via `oldByObj`. Build with `sh source/build.sh`.
+- [x] **Bug fixed 7 Dec:** Code Range had no renderer for match/order/calc labs, so every RangeKit M/O/C lab (incl. the Linux/AD/Windows/Remote wraps) crashed when opened. `source/rk-labkinds.js` ports the renderers from the A+ console. `rk-check.js` (all repos) now fails on any lab kind without a renderer and opens every match/order/calc lab attached to a stage.
+- [ ] **RHCSA track** (new, for the Phase 2 cert): EX200 objectives as modules, bash terminal labs — LVM, partitions/swap, file systems + NFS/autofs, ACLs, systemd units and boot targets, scheduling, nmcli + firewalld, users/sudo/password aging, SELinux contexts/booleans, SSH keys. Verify the current EX200 objective list first.
+- [ ] **RHCE track** (new, Phase 4): EX294 — Ansible inventory, ad hoc commands, playbooks, variables/facts/templates, roles/collections, Vault; terminal labs with ansible/ansible-playbook output.
 
 **Security+ Range** (`sec-training`) — stages are already one per objective.
 - [x] All 28 objectives in parts, 18 Nov. Engine partsified; stage ids kept (o1_1…) so progress carries; `oldByObj` keeps each objective's own questions/cards/labs; domain wrap-ups sit before each boss; XP layer and 80% gate unchanged. Build: `python3 rk/build-sec.py && python3 build.py` (see sec-training/source/README.md).
@@ -118,8 +129,31 @@ Each item is one sitting. Finish, run the checker, push, tick it off here.
 - [ ] Hand-review the question bank objective by objective (it was sorted by keyword); move misfiled questions in `01-assign.js`.
 - [ ] Add multi-step terminal tickets for 3.4 (DHCP/DNS) and 5.4 (performance).
 
-**Cloud Range** (`cloud-range`)
-- [ ] Pick ONE ladder with Phil, rebuild it by official exam domain → objective, then the next.
+**Cloud Range** (`cloud-range`) — now has `source/` (RangeKit, `build.sh`, `BUILD.md`). Phil asked for AWS first (largest cloud), then Azure.
+- [x] AWS Cloud Practitioner **CLF-C02**, 7 Dec — `source/rk-clf1.src.js`, `rk-clf2.src.js`, `rk-clfx.js`; bullets `source/objectives/clf-c02-bullets.json` (208/208). Exam code confirmed current on AWS's exam-guide index (Dec 2026).
+- [ ] AWS Solutions Architect Associate **SAA-C03** (still current Dec 2026): 4 domains / 14 task statements (Secure 30%, Resilient 26%, High-performing 24%, Cost-optimized 20%). Replaces a06–a11 (keep the a12 exam simulation). Same track `aws` → give the RangeKit objectives their own key (add `stageTrack` to `RK.build` or use a separate track id) so SAA 1.1 does not collide with CLF 1.1. Reuse the cloud-sim labs (c-aws-vpc, c-aws-3tier, c-aws-alarm, c-aws-ts).
+- [ ] Azure Administrator **AZ-104** (skills measured as of 17 Apr 2026): 5 domains, replace z05–z09, keep z10.
+- [ ] Azure Security Engineer **AZ-500** — currently only one Pro stage (z11); build a full track.
+- [ ] Kubernetes **CKA → CKS** — no console covers them yet. New track with kubectl terminal labs (Cloud Range or Code Range).
+- [ ] Then the AI/GCP tracks only if Phil adds those certs to his plan.
+
+**Cert coverage map (7 Dec 2026)** — every cert on the Cert Grind board and the console that prepares for it:
+
+| Cert (board phase) | Console | Ready? |
+|---|---|---|
+| Network+ N10-009 (1) | Net+ Range | ✓ 90 |
+| A+ 220-1201 / 1202 (1) | A+ Range | ✓ 90 |
+| ITIL 4, HDI (1) | none needed (course done / employer-provided) | — |
+| RHCSA EX200 (2) | Code Range Linux covers shell basics only | ✗ needs RHCSA track |
+| BSCP (2) | Bug Bounty range (not graded, by Phil's choice) + PortSwigger Academy | ✓ via PortSwigger |
+| AWS CLF-C02 (3) | Cloud Range | ✓ 90 |
+| AWS SAA-C03 (3) | Cloud Range (old stages) | ✗ rebuild next |
+| AZ-104 (3) | Cloud Range (old stages) | ✗ rebuild |
+| AZ-500 (3) | Cloud Range (one Pro stage) | ✗ needs a track |
+| CKA, CKS (4) | none | ✗ needs a track |
+| RHCE EX294 (4) | none | ✗ needs a track |
+| CISSP (5) | Security+ Range is the base only | later |
+
 
 ## 4. How to build (A+ and Sec+ have source folders)
 
