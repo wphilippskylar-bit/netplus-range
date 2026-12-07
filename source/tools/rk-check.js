@@ -119,6 +119,24 @@ const shotIdx = process.argv.indexOf('--shots'); const shots = shotIdx > 0 ? pro
     const ok = await p.evaluate(() => /All \d+ tasks complete/.test((document.querySelector('#task') || {}).textContent || ''));
     if (!ok) flowFail.push('term lab ' + id + ' did not complete with its own answers');
   }
+  // every lab kind must have a renderer in this console (a missing one crashes the lab page)
+  const noKind = await p.evaluate(() => [...new Set(Object.values(COURSE.labs).map(L => L.kind || 'net'))].filter(k => !(window.LAB_KINDS && window.LAB_KINDS[k])));
+  noKind.forEach(k => flowFail.push('no renderer for lab kind "' + k + '" (add it to LAB_KINDS)'));
+  // every match/order/calc lab: opens without errors, shows a Check button; match labs complete with their own answers
+  const pbqIds = await p.evaluate(() => { const use = {}; COURSE.stages.forEach(s => (s.labs || []).forEach(l => { if (!use[l]) use[l] = s.id; })); return Object.keys(COURSE.labs).filter(k => use[k] && ['match', 'order', 'calc'].indexOf(COURSE.labs[k].kind) >= 0).map(k => [k, use[k]]); });
+  await p.evaluate(() => { COURSE.stages.forEach(s => { ENGINE.st(s.id).passed = true; }); ENGINE.persist(); });
+  for (const [id, sid] of pbqIds) {
+    const nErr = errs.length;
+    await p.evaluate(([id, sid]) => { location.hash = '#lab/' + id + '/' + sid; }, [id, sid]); await p.waitForTimeout(120);
+    if (errs.length > nErr) { flowFail.push('lab ' + id + ' threw while rendering'); continue; }
+    if (!(await p.$('#chk'))) { flowFail.push('lab ' + id + ' did not render a Check button'); continue; }
+    if (await p.evaluate(id => COURSE.labs[id].kind === 'match', id)) {
+      await p.evaluate(id => { const L = COURSE.labs[id]; document.querySelectorAll('.pbq-row').forEach(r => { const it = L.items[+r.dataset.i]; r.querySelectorAll('select').forEach((s, ci) => { const a = Array.isArray(it.a) ? it.a[ci] : it.a; s.value = Array.isArray(a) ? a[0] : a; s.dispatchEvent(new Event('change', { bubbles: true })); }); }); }, id);
+      await p.click('#chk'); await p.waitForTimeout(120);
+      const done = await p.evaluate(id => !!(ENGINE.state().labx && ENGINE.state().labx[id]), id);
+      if (!done) flowFail.push('match lab ' + id + ' did not complete with its own answers');
+    }
+  }
   console.log(rep.rows.join('\n'));
   console.log('\nobjectives ' + rep.objs + ' · parts ' + rep.parts + ' · labs ' + rep.labs + ' (terminal ' + rep.term + ')');
   if (rep.score) console.log('scorecard inputs: avg ' + rep.score.avgWords + ' words/part · ' + rep.score.pctLab + '% of parts have a paired lab · ' + rep.score.pctCallout + '% of parts have an On-the-job/Exam-trap callout · ' + rep.score.sim + ' simulator/terminal labs · fewest test questions on an objective: ' + rep.score.minQ);
