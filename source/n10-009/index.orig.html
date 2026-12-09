@@ -26,7 +26,8 @@
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 var(--sans);-webkit-text-size-adjust:100%}
-body{min-height:100dvh;overscroll-behavior-y:none}
+body{min-height:100dvh}
+html{overscroll-behavior-y:none}
 button,input,select,textarea{font:inherit;color:inherit}
 input,textarea,select{font-size:16px}
 a{color:var(--acc)}
@@ -213,7 +214,7 @@ body.lite .picker{background:var(--bg)}
 body.lite .topo{background:#0b1017}
 @media (max-width:420px){.term .out{height:300px}h1{font-size:1.3rem}}
 .lab>*,.stack,.termwrap,.term,#main{min-width:0}
-html,body{overflow-x:hidden}
+html,body{overflow-x:clip}
 /* ---- PBQ labs ---- */
 .pbq-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg2);margin:6px 0}
 .pbq-row .it{flex:1 1 220px;font-size:.92rem}
