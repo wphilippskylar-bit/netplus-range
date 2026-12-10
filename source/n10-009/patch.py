@@ -192,5 +192,59 @@ rep("""      STAGES.forEach(function (o) { if (o.idx <= s.idx && o.tier !== 'pro
 """      var seenQ = {};
       STAGES.forEach(function (o) { if (o.idx <= s.idx && o.tier !== 'pro' && !o.domWrap) o.qs.forEach(function (q) { var k = q.gen ? null : String(q.q); if (q.d && (!k || !seenQ[k])) { if (k) seenQ[k] = 1; pool.push(q); } }); });""")
 
+
+# 7) open path: every domain objective, wrap-up and Exam Ready is open from day one.
+#    The Pro Track (after Exam Ready) stays shut until every test before it is passed and every lab is done.
+rep("""  function unlocked(s) {
+    if (s.idx === 0 || cleared(STAGES[s.idx - 1]) || carried(s)) return true;
+    var p = STAGES[s.idx - 1];
+    return !!(s.dom && p.dom && p.dom !== s.dom && S.carry && S.carry.indexOf(p.dom) >= 0);
+  }""",
+"""  function proGate() {
+    var core = STAGES.filter(function (o) { return o.tier !== 'pro'; }), t = 0, l = 0, ln = 0;
+    core.forEach(function (o) { if (cleared(o)) t++; (o.labs || []).forEach(function (id) { ln++; if (labDone(o, id)) l++; }); });
+    return { ok: t === core.length && l === ln, t: t, tn: core.length, l: l, ln: ln };
+  }
+  function unlocked(s) {
+    if (s.tier !== 'pro') return true;
+    if (!proGate().ok) return false;
+    var p = STAGES[s.idx - 1];
+    return !p || p.tier !== 'pro' || cleared(p);
+  }""")
+rep("""  function gateReady(s) { var x = st(s.id); return x.lesson && labsDone(s) === (s.labs || []).length; }""",
+"""  function gateReady(s) { if (s.tier !== 'pro') return true; var x = st(s.id); return x.lesson && labsDone(s) === (s.labs || []).length; }""")
+rep("""(un ? (s.parts ? s.parts.length + ' parts · ~' + tm + ' min · ' : '') + (s.goal || '') : 'Locked — pass ' + esc(STAGES[s.idx - 1].title) + ' first'));""",
+"""(un ? (s.parts ? s.parts.length + ' parts · ~' + tm + ' min · ' : '') + (s.goal || '') : (proGate().ok ? 'Locked — pass ' + STAGES[s.idx - 1].title + ' first' : 'Locked — opens when every test and lab before the Pro Track is done')));""")
+rep("""      html += '<div class="tier"><h2>' + esc(t.name) + '</h2><span class="muted small">' + esc(t.desc || '') + '</span></div><div class="path">';""",
+"""      var pg = t.id === 'pro' ? proGate() : null;
+      html += '<div class="tier"><h2>' + esc(t.name) + '</h2><span class="muted small">' + esc(t.desc || '') + '</span></div>' +
+        (pg && !pg.ok ? '<div class="panel" style="border-color:var(--lock);margin:0 0 10px"><b>🔒 Pro Track opens after everything above it is done.</b><div class="small muted" style="margin-top:4px">Tests passed: ' + pg.t + '/' + pg.tn + ' · Labs done: ' + pg.l + '/' + pg.ln + '</div><div class="bar" style="margin-top:8px"><i style="width:' + Math.round(100 * (pg.t + pg.l) / Math.max(1, pg.tn + pg.ln)) + '%"></i></div></div>' : '') +
+        '<div class="path">';""")
+rep("""toast('🔒 Locked. Score over ' + PASS + '% on the previous gate test to open it.');""",
+"""{ var g = proGate(); toast(g.ok ? '🔒 Pass the Pro step before this one first.' : '🔒 Pro Track: pass every test (' + g.t + '/' + g.tn + ') and finish every lab (' + g.l + '/' + g.ln + ') first.', 3200); }""")
+rep("""      (x.passed ? '<p class="chip ok">Already passed — best ' + x.best + '%. Retakes keep your best.</p>' : '') +
+      '<p class="muted small">Attempts: ' + x.attempts""",
+"""      (x.passed ? '<p class="chip ok">Already passed — best ' + x.best + '%. Retakes keep your best.</p>' : '') +
+      (s.tier !== 'pro' && (s.labs || []).length && labsDone(s) < s.labs.length ? '<p class="small" style="color:var(--lock)">Labs here: ' + labsDone(s) + '/' + s.labs.length + ' done. You can test now; every lab still counts toward opening the Pro Track.</p>' : '') +
+      '<p class="muted small">Attempts: ' + x.attempts""")
+
+
+# 8) Build: the network-building game gets its own nav tab and route
+rep("""    var nav = [['path', 'Path'], ['cards', 'Cards'], ['labs', 'Labs'], ['tools', 'Tools'], ['codes', 'Save']];""",
+"""    var nav = [['path', 'Path'], ['cards', 'Cards'], ['labs', 'Labs'], ['build', 'Build'], ['tools', 'Tools'], ['codes', 'Save']];""")
+rep("""    var R = { path: vPath, stage: vStage, lab: vLab, cards: vCards, labs: vLabs, tools: vTools, tool: vTool, exam: vExam, codes: vCodes };""",
+"""    var R = { path: vPath, stage: vStage, lab: vLab, cards: vCards, labs: vLabs, tools: vTools, tool: vTool, exam: vExam, codes: vCodes,
+      build: function (mm, a) { if (window.NETBUILD) window.NETBUILD.render(mm, a, { toast: toast, esc: esc }); else vPath(mm); } };""")
+rep("""    codes: '<svg""", """    build: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="2" width="6" height="5" rx="1"/><rect x="2" y="17" width="6" height="5" rx="1"/><rect x="16" y="17" width="6" height="5" rx="1"/><path d="M12 7v5M5 17v-3h14v3"/></svg>',
+    codes: '<svg""")
+
+
+rep("""['gate', x.passed ? gname + ' ✓' : gname + ' 🔒']];
+    if (!(s.labs || []).length) tabs.splice(3, 1);
+    if (!s.cards.length) tabs.splice(1, 1);""",
+"""['gate', x.passed ? gname + ' ✓' : gname + (gateReady(s) ? '' : ' 🔒')]];
+    if (!(s.labs || []).length) tabs.splice(3, 1);
+    if (!s.cards.length) tabs.splice(1, 1);""")
+
 open(SRC, 'w').write(s)
 print('ok', len(s))

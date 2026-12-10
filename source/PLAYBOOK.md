@@ -128,6 +128,7 @@ Each item is one sitting. Finish, run the checker, push, tick it off here.
 - [x] Terminal labs and an On-the-job + Exam-trap callout on every part; official-bullet coverage audit.
 - [ ] Hand-review the question bank objective by objective (it was sorted by keyword); move misfiled questions in `01-assign.js`.
 - [ ] Add multi-step terminal tickets for 3.4 (DHCP/DNS) and 5.4 (performance).
+- [x] 10 Dec: path opened (no locks before the Pro Track; Pro opens only when every test and lab before it is done). Added Tools → Cheat sheets, Ports: exam + on the job (56 ports, three groups, speed round), Quick decks (104 cards, also in each objective's Cards tab). Added **Build**: 12 network-building missions across Domains 1–5 plus a sandbox, auto-checked, each with an interview debrief (`source/n10-009/g-build.js`, `e-sheets.js`, patch.py sections 7–8).
 
 **Cloud Range** (`cloud-range`) — now has `source/` (RangeKit, `build.sh`, `BUILD.md`). Phil asked for AWS first (largest cloud), then Azure.
 - [x] AWS Cloud Practitioner **CLF-C02**, 7 Dec — `source/rk-clf1.src.js`, `rk-clf2.src.js`, `rk-clfx.js`; bullets `source/objectives/clf-c02-bullets.json` (208/208). Exam code confirmed current on AWS's exam-guide index (Dec 2026).

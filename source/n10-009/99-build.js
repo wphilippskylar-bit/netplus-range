@@ -10,6 +10,8 @@
     (s.qs || []).forEach(function (q, i) { var k = qa[i]; if (k) (byObj[k] = byObj[k] || []).push(q); });
     (s.cards || []).forEach(function (c, i) { var k = ca[i]; if (k) (cardsByObj[k] = cardsByObj[k] || []).push(c); });
   });
+  var XC = window.N9_CARDS || {};
+  Object.keys(XC).forEach(function (k) { cardsByObj[k] = (cardsByObj[k] || []).concat(XC[k]); });
   function setD(q, d) {
     if (Array.isArray(q)) { q = q.slice(); q[4] = d; return q; }
     var o = {}; for (var k in q) o[k] = q[k]; o.d = d; return o;
