@@ -10,7 +10,7 @@
   css.textContent =
     '.cs table{border-collapse:collapse;width:100%;font-size:.88rem;margin:.4em 0 1em}.cs th,.cs td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}.cs th{background:var(--panel2);color:var(--muted);font:600 12px var(--mono)}' +
     '.cs td.n{font-family:var(--mono);color:var(--acc);white-space:nowrap}.cs h3{margin:16px 0 6px}.cs .lead{color:var(--muted);margin:4px 0 10px}.cs .wrapx{overflow-x:auto}' +
-    '.cs .grp{display:inline-block;font:600 10px var(--mono);border-radius:999px;padding:1px 7px;border:1px solid var(--line2);white-space:nowrap}.cs .grp.ex{color:var(--accInk);background:var(--acc);border-color:var(--acc)}.cs .grp.al{color:var(--lock);border-color:rgba(245,185,66,.5)}.cs .grp.jb{color:var(--info);border-color:rgba(106,169,255,.5)}' +
+    '.cs .grp{display:inline-block;font:600 10px var(--mono);border-radius:999px;padding:1px 7px;border:1px solid var(--line2);white-space:nowrap}.cs .grp.ex{color:var(--accInk);background:var(--acc);border-color:var(--acc)}.cs .grp.al{color:var(--lock);border-color:rgba(245,185,66,.5)}.cs .grp.jb{color:var(--info);border-color:rgba(106,169,255,.5)}.cs .grp.sp{color:#c4a7ff;border-color:rgba(167,139,250,.55)}' +
     '.cs .in{width:100%;background:#070b10;border:1px solid var(--line2);border-radius:10px;padding:10px 12px;color:var(--text);font:inherit;font-family:var(--mono)}' +
     '.dk .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;min-height:220px;display:flex;flex-direction:column;gap:12px}' +
     '.dk .q{font-weight:700;font-size:1.25rem;line-height:1.3}.dk .a{border-left:3px solid var(--acc);padding:4px 0 4px 12px;white-space:pre-line}' +
@@ -58,6 +58,18 @@
     ['ports', 'MySQL', '3306 TCP', '1.4'],
     ['ports', 'RDP', '3389 TCP', '1.4'],
     ['ports', 'SIP / SIP over TLS', '5060 / 5061', '1.4'],
+    ['ports', 'Kerberos', '88 TCP/UDP (Windows domain logons)', '1.4'],
+    ['ports', 'NetBIOS (name / datagram / session)', '137 UDP / 138 UDP / 139 TCP', '1.4'],
+    ['ports', 'RADIUS', '1812 auth / 1813 accounting · UDP', '1.4'],
+    ['ports', 'TACACS+', '49 TCP', '1.4'],
+    ['ports', 'IPsec IKE / NAT-T', '500 / 4500 · UDP', '1.4'],
+    ['ports', 'LPR/LPD printing', '515 TCP', '1.4'],
+    ['ports', 'Oracle database', '1521 TCP', '1.4'],
+    ['ports', 'PostgreSQL', '5432 TCP', '1.4'],
+    ['ports', 'Syslog over TLS', '6514 TCP', '1.4'],
+    ['ports', 'Microsoft RPC endpoint mapper', '135 TCP', '1.4'],
+    ['ports', 'FTPS (FTP over TLS)', '989 / 990 TCP', '1.4'],
+    ['ports', 'DNS over TLS', '853 TCP', '1.4'],
     ['route', 'OSPF: type, metric, admin distance?', 'Link-state, open standard · cost (bandwidth) · AD 110', '2.1'],
     ['route', 'EIGRP: type, metric, admin distance?', 'Advanced distance-vector (hybrid), Cisco · bandwidth + delay · AD 90', '2.1'],
     ['route', 'RIP: type, metric, limit, admin distance?', 'Distance-vector · hop count · max 15 hops · AD 120', '2.1'],
@@ -146,16 +158,17 @@
     ['443', 'TCP', 'HTTPS', 'ex', 'TLS web. Also DNS over HTTPS and most SaaS.'],
     ['445', 'TCP', 'SMB', 'ex', 'Windows file shares. Never expose to the internet.'],
     ['514', 'UDP', 'Syslog', 'ex', 'Log forwarding to a collector or SIEM.'],
-    ['587', 'TCP', 'SMTPS (CompTIA\'s label) / submission', 'ex', 'Client mail sending with STARTTLS. On N10-009, SMTPS = 587.'],
+    ['587', 'TCP', 'SMTPS (CompTIA\'s label) / submission', 'ex', 'Client mail sending with STARTTLS. N10-009 calls 587 SMTPS; the Sec+ list says 465. Know both.'],
     ['636', 'TCP', 'LDAPS', 'ex', 'LDAP over TLS.'],
     ['1433', 'TCP', 'Microsoft SQL Server', 'ex', 'Should only be reachable from the app tier.'],
     ['3389', 'TCP/UDP', 'RDP', 'ex', 'Windows remote desktop. Put it behind a VPN or gateway.'],
     ['5060/5061', 'TCP/UDP', 'SIP / SIP over TLS', 'ex', 'VoIP call setup. Voice itself rides RTP.'],
     ['110 / 995', 'TCP', 'POP3 / POP3S', 'al', 'Not on N10-009\'s list but still in practice tests. Secure mail ports start with 99.'],
     ['143 / 993', 'TCP', 'IMAP / IMAPS', 'al', 'Same: older lists and Sec+.'],
-    ['465', 'TCP', 'SMTPS (implicit TLS)', 'al', 'The real-world SMTPS port.'],
+    ['465', 'TCP', 'SMTPS (implicit TLS)', 'al', 'The real-world SMTPS port, and the one the Sec+ list uses.'],
     ['989/990', 'TCP', 'FTPS', 'al', 'FTP over TLS.'],
     ['3306', 'TCP', 'MySQL', 'al', 'Was on N10-008.'],
+    ['515', 'TCP', 'LPR/LPD (line printer)', 'al', 'Legacy print spooling. On the Sec+ port list.'],
     ['1521', 'TCP', 'Oracle DB (SQL*Net)', 'al', ''],
     ['88', 'TCP/UDP', 'Kerberos', 'al', 'Active Directory logons. Needs good time (NTP).'],
     ['1812/1813', 'UDP', 'RADIUS (auth / accounting)', 'al', '802.1X, VPN and Wi-Fi Enterprise auth. Encrypts the password only. Legacy 1645/1646.'],
@@ -186,11 +199,15 @@
     ['6379 / 27017', 'TCP', 'Redis / MongoDB', 'jb', 'Classic "left open to the internet" breaches.'],
     ['2375 / 2376', 'TCP', 'Docker API (clear / TLS)', 'jb', 'Never expose 2375.'],
     ['6443', 'TCP', 'Kubernetes API server', 'jb', ''],
+    ['3333', 'TCP', 'Crypto-mining pool (Stratum, common)', 'jb', 'A server talking out to it = cryptojacking indicator (Sec+ 2.4).'],
     ['10000–20000 (typical)', 'UDP', 'RTP voice media', 'jb', 'Range is set by the phone system (Cisco uses 16384–32767). QoS marks it EF.']
   ];
   var PROTO = [['1', 'ICMP', 'ping, traceroute replies, unreachables'], ['6', 'TCP', ''], ['17', 'UDP', ''], ['47', 'GRE', 'tunnels (often under IPsec)'], ['50', 'ESP', 'IPsec encryption'], ['51', 'AH', 'IPsec authentication only (breaks with NAT)'], ['88', 'EIGRP', ''], ['89', 'OSPF', 'not a TCP/UDP port'], ['112', 'VRRP', 'HSRP instead uses UDP 1985']];
   var PAIRS = [['Web', 'HTTP 80', 'HTTPS 443'], ['Remote shell', 'Telnet 23', 'SSH 22'], ['File transfer', 'FTP 20/21', 'SFTP 22 (over SSH), FTPS 989/990'], ['Mail retrieval', 'IMAP 143', 'IMAPS 993'], ['Mail retrieval', 'POP3 110', 'POP3S 995'], ['Mail sending', 'SMTP 25', 'SMTPS 587 on the exam (465 implicit TLS)'], ['Directory', 'LDAP 389', 'LDAPS 636'], ['Network management', 'SNMPv1/v2c 161/162', 'SNMPv3 (same ports, adds encryption)'], ['Logging', 'Syslog 514/UDP', 'Syslog over TLS 6514'], ['VoIP signaling', 'SIP 5060', 'SIP over TLS 5061']];
   var GN = { ex: 'Exam list', al: 'Also asked', jb: 'On the job' };
+  // ports from the Sec+ console's port table and Sec+ lessons
+  var SECP = ['20/21', '22', '23', '25', '53', '67/68', '69', '80', '88', '110 / 995', '123', '137–139', '143 / 993', '161/162', '389', '443', '445', '465', '587', '500 / 4500', '514', '515', '636', '1433', '1521', '1812/1813', '3306', '3389', '5432', '5060/5061', '6514', '49', '135', '853', '1701 / 1723', '8080 / 8443', '3333', '989/990'];
+  P.forEach(function (p) { p[5] = SECP.indexOf(p[0]) >= 0; });
 
   function table(head, rows) {
     return '<div class="wrapx"><table><tr>' + head.map(function (h) { return '<th>' + h + '</th>'; }).join('') + '</tr>' +
@@ -246,24 +263,25 @@
 
   // ---------- ports: exam + on the job (reference + speed round) ----------
   function ports(el, api) {
-    var on = { ex: true, al: true, jb: true }, mode = 'list';
+    var on = { ex: true, al: true, jb: true }, sec = false, mode = 'list';
     function list() {
       var f = (el.querySelector('#pq') || {}).value || '';
       var fl = f.toLowerCase();
-      var rows = P.filter(function (p) { return on[p[3]] && (!fl || p.join(' ').toLowerCase().indexOf(fl) >= 0); });
-      el.querySelector('#out').innerHTML = rows.length ? table(['Port', 'Proto', 'Service', 'Group', 'Why it matters'], rows.map(function (p) { return [esc(p[0]), esc(p[1]), esc(p[2]), '<span class="grp ' + p[3] + '">' + GN[p[3]] + '</span>', esc(p[4])]; })) : '<p class="muted">Nothing matches.</p>';
+      var rows = P.filter(function (p) { return (sec ? p[5] : on[p[3]]) && (!fl || p.join(' ').toLowerCase().indexOf(fl) >= 0); });
+      el.querySelector('#out').innerHTML = rows.length ? table(['Port', 'Proto', 'Service', 'Group', 'Why it matters'], rows.map(function (p) { return [esc(p[0]), esc(p[1]), esc(p[2]), '<span class="grp ' + p[3] + '">' + GN[p[3]] + '</span>' + (p[5] ? ' <span class="grp sp">Sec+</span>' : ''), esc(p[4])]; })) : '<p class="muted">Nothing matches.</p>';
     }
     function draw() {
-      el.innerHTML = '<div class="panel cs"><p class="lead"><span class="grp ex">Exam list</span> = the N10-009 objective 1.4 list. <span class="grp al">Also asked</span> = older lists, Sec+ and practice tests. <span class="grp jb">On the job</span> = what tickets and firewall rules ask you for.</p>' +
-        '<div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:10px">' + Object.keys(GN).map(function (g) { return '<button class="btn sm' + (on[g] ? ' pri' : '') + '" data-g="' + g + '">' + GN[g] + '</button>'; }).join('') +
+      el.innerHTML = '<div class="panel cs"><p class="lead"><span class="grp ex">Exam list</span> = the N10-009 objective 1.4 list. <span class="grp al">Also asked</span> = older lists, Sec+ and practice tests. <span class="grp jb">On the job</span> = what tickets and firewall rules ask you for. <span class="grp sp">Sec+</span> = covered in your Sec+ console; the Sec+ list button shows only those (' + P.filter(function (p) { return p[5]; }).length + ').</p>' +
+        '<div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:10px">' + Object.keys(GN).map(function (g) { return '<button class="btn sm' + (!sec && on[g] ? ' pri' : '') + '" data-g="' + g + '">' + GN[g] + '</button>'; }).join('') + '<button class="btn sm' + (sec ? ' pri' : '') + '" data-sec="1">Sec+ list</button>' +
         '<span class="grow"></span><button class="btn sm' + (mode === 'list' ? ' pri' : '') + '" data-m="list">Reference</button><button class="btn sm' + (mode === 'quiz' ? ' pri' : '') + '" data-m="quiz">Speed round</button></div>' +
         (mode === 'list' ? '<input class="in" id="pq" placeholder="Filter: 443, mail, udp, vpn, AD…" autocapitalize="none" autocomplete="off"><div id="out" style="margin-top:10px"></div>' : '<div id="out"></div>') + '</div>';
-      el.querySelectorAll('[data-g]').forEach(function (b) { b.onclick = function () { on[b.dataset.g] = !on[b.dataset.g]; if (!on.ex && !on.al && !on.jb) on.ex = true; draw(); }; });
+      el.querySelectorAll('[data-g]').forEach(function (b) { b.onclick = function () { if (sec) { sec = false; } else on[b.dataset.g] = !on[b.dataset.g]; if (!on.ex && !on.al && !on.jb) on.ex = true; draw(); }; });
+      el.querySelector('[data-sec]').onclick = function () { sec = !sec; draw(); };
       el.querySelectorAll('[data-m]').forEach(function (b) { b.onclick = function () { mode = b.dataset.m; draw(); }; });
       if (mode === 'list') { el.querySelector('#pq').addEventListener('input', list); list(); } else quiz();
     }
     function quiz() {
-      var pool = P.filter(function (p) { return on[p[3]] && !/typical/.test(p[0]); }), out = el.querySelector('#out'), left = 60, ok = 0, n = 0, miss = [], timer, cur;
+      var pool = P.filter(function (p) { return (sec ? p[5] : on[p[3]]) && !/typical/.test(p[0]); }), out = el.querySelector('#out'), left = 60, ok = 0, n = 0, miss = [], timer, cur;
       function norm(x) { return String(x).toLowerCase().replace(/[^0-9a-z]+/g, ' ').trim(); }
       function nums(x) { return (String(x).match(/\d+/g) || []).join(' '); }
       function next() {
