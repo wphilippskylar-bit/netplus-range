@@ -3786,11 +3786,19 @@ window.X = {
     if (h) h.onclick = function () { var k = Math.min(hi++, L.hints.length - 1); api.modal('<div class="tag">Hint ' + (k + 1) + ' of ' + L.hints.length + '</div><p>' + L.hints[k] + '</p><button class="btn" data-close>Got it</button>'); };
     $('#rst', m).onclick = function () { if (!confirm('Reset this lab?')) return; api.clear(); redraw(true); };
   }
-  function finish(api, L, allOk, out) {
+  var MISSES = 3;
+  function missLine(n, nudge) {
+    var left = MISSES - n;
+    return '<span style="color:var(--bad)">✗ ' + (n < 1 ? 'Not answered yet.' : 'Not it.') + '</span> ' + (n >= 2 && nudge ? nudge + ' ' : '') +
+      (n < 1 ? '' : (left > 0 ? '<span class="muted">Try again from memory. Answer unlocks after ' + left + ' more miss' + (left === 1 ? '' : 'es') + '.</span>' : '<button class="btn sm ghost" data-reveal>Show answer</button>'));
+  }
+  // counts a miss only when the answer is filled in and differs from the last one checked, so tapping Check twice does not unlock it
+  function countMiss(T, k, sig, filled) { var t = T[k] = T[k] || { n: 0, last: null }; if (filled && t.last !== sig) { t.n++; t.last = sig; } return t.n; }
+  function finish(api, L, allOk, out, msg) {
     if (allOk) {
       out.innerHTML = '<div class="explain"><b class="v" style="color:var(--ok)">All correct.</b><div>' + (L.debrief || '') + '</div></div>';
       if (!api.done()) { api.complete(); }
-    } else out.innerHTML = '<div class="explain"><b class="v" style="color:var(--bad)">Not yet.</b><div>Rows marked red are wrong. Read the explanation on each, fix them, and check again.</div></div>';
+    } else out.innerHTML = '<div class="explain"><b class="v" style="color:var(--bad)">Not yet.</b><div>' + (msg || 'Rows marked red are wrong. Fix them from memory and check again. The explanation shows once a row is right.') + '</div></div>';
   }
 
   // ---------------- MATCH ----------------
@@ -3798,7 +3806,7 @@ window.X = {
     var saved = fresh ? null : api.load();
     var cols = L.cols || [{ name: 'Answer', options: L.options }];
     var order = saved && saved.order && saved.order.length === L.items.length ? saved.order : (L.keep ? L.items.map(function (_, i) { return i; }) : shuffle(L.items.map(function (_, i) { return i; })));
-    var picks = saved && saved.picks ? saved.picks : {};
+    var picks = saved && saved.picks ? saved.picks : {}, tries = saved && saved.tries ? saved.tries : {};
     m.innerHTML = head(L, api, 'PBQ') + '<div id="rows"></div><div class="row" style="margin-top:10px"><button class="btn pri" id="chk">Check answers</button><span class="chip" id="sc"></span></div><div id="out" style="margin-top:10px"></div>' +
       '<p class="dim small">Pick an answer in every dropdown, then Check. This mirrors the drag-and-drop / dropdown performance-based questions on the real exam.</p>';
     var rows = $('#rows', m);
@@ -3809,8 +3817,15 @@ window.X = {
         return '<label class="small muted" style="display:flex;flex-direction:column;gap:3px">' + (cols.length > 1 ? esc(c.name) : '') + '<select data-c="' + ci + '"><option value="">— choose —</option>' + opts.map(function (o) { return '<option' + (o === cur ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') + '</select></label>';
       }).join('') + '<div class="why small" style="flex-basis:100%;display:none"></div></div>';
     }).join('');
-    function persist() { api.save({ order: order, picks: picks }); }
-    rows.addEventListener('change', function (e) { var sel = e.target.closest('select'); if (!sel) return; var r = sel.closest('.pbq-row'), ii = +r.dataset.i; picks[ii] = picks[ii] || []; picks[ii][+sel.dataset.c] = sel.value; r.classList.remove('ok', 'bad'); persist(); });
+    function persist() { api.save({ order: order, picks: picks, tries: tries }); }
+    rows.addEventListener('change', function (e) { var sel = e.target.closest('select'); if (!sel) return; var r = sel.closest('.pbq-row'), ii = +r.dataset.i; picks[ii] = picks[ii] || []; picks[ii][+sel.dataset.c] = sel.value; r.classList.remove('ok', 'bad'); r.querySelector('.why').style.display = 'none'; persist(); });
+    function shown(it) { return (Array.isArray(it.a) ? it.a : [it.a]).map(function (a) { return Array.isArray(a) ? a[0] : a; }).join(' · '); }
+    rows.addEventListener('click', function (e) {
+      if (!e.target.closest('[data-reveal]')) return;
+      var r = e.target.closest('.pbq-row'), ii = +r.dataset.i, it = L.items[ii];
+      picks[ii] = []; r.querySelectorAll('select').forEach(function (x) { x.value = ''; }); persist();
+      r.querySelector('.why').innerHTML = '<b>Answer: ' + esc(shown(it)) + '.</b> ' + (it.why || '') + ' <span class="muted">Now pick it yourself. This hides when you start.</span>';
+    });
     $('#chk', m).onclick = function () {
       var right = 0;
       rows.querySelectorAll('.pbq-row').forEach(function (r) {
@@ -3818,8 +3833,12 @@ window.X = {
         var ok = ans.every(function (a, ci) { return Array.isArray(a) ? a.indexOf(p[ci]) >= 0 : p[ci] === a; });
         r.classList.toggle('ok', ok); r.classList.toggle('bad', !ok); if (ok) right++;
         var w = r.querySelector('.why'); w.style.display = 'block';
-        w.innerHTML = (ok ? '<span style="color:var(--ok)">✓</span> ' : '<span style="color:var(--bad)">✗ Answer: ' + esc(ans.map(function (a) { return Array.isArray(a) ? a[0] : a; }).join(' · ')) + '.</span> ') + (it.why || '');
+        if (ok) { w.innerHTML = '<span style="color:var(--ok)">✓</span> ' + (it.why || ''); return; }
+        var good = [], off = [];
+        ans.forEach(function (a, ci) { (((Array.isArray(a) ? a.indexOf(p[ci]) >= 0 : p[ci] === a)) ? good : off).push(cols[ci].name); });
+        w.innerHTML = missLine(countMiss(tries, ii, JSON.stringify(p), ans.every(function (_, ci) { return !!p[ci]; })), good.length ? esc(good.join(', ')) + ' is right; look again at ' + esc(off.join(', ')) + '.' : '');
       });
+      persist();
       $('#sc', m).textContent = right + '/' + L.items.length;
       finish(api, L, right === L.items.length, $('#out', m));
     };
@@ -3830,11 +3849,12 @@ window.X = {
   function renderOrder(m, L, api, fresh) {
     var saved = fresh ? null : api.load(), n = L.items.length;
     var cur = saved && saved.cur && saved.cur.length === n ? saved.cur : (function () { var o = shuffle(L.items.map(function (_, i) { return i; })); var same = o.every(function (v, i) { return v === i; }); if (same) o.reverse(); return o; })();
+    var tries = saved && saved.tries ? saved.tries : {}, reveal = false;
     function draw(checked) {
-      var right = 0;
+      var right = 0, miss = tries.all ? tries.all.n : 0;
       $('#ol', m).innerHTML = cur.map(function (ii, pos) {
         var ok = ii === pos; if (ok) right++;
-        return '<div class="ord' + (checked ? (ok ? ' pbq-row ok' : ' pbq-row bad') : '') + '"><span class="n">' + (pos + 1) + '</span><span class="t">' + L.items[ii].t + (checked && L.items[ii].why ? '<div class="small muted" style="margin-top:4px">' + (ok ? '✓ ' : '✗ belongs at step ' + (ii + 1) + '. ') + L.items[ii].why + '</div>' : '') + '</span>' +
+        return '<div class="ord' + (checked ? (ok ? ' pbq-row ok' : ' pbq-row bad') : '') + '"><span class="n">' + (pos + 1) + '</span><span class="t">' + L.items[ii].t + (checked && (ok ? L.items[ii].why : (reveal || miss >= 2)) ? '<div class="small muted" style="margin-top:4px">' + (ok ? '✓ ' + L.items[ii].why : (reveal ? '✗ belongs at step ' + (ii + 1) + '. ' + (L.items[ii].why || '') : '✗ should be ' + (ii < pos ? 'earlier ▲' : 'later ▼'))) + '</div>' : '') + '</span>' +
           '<button class="btn sm" data-up="' + pos + '" ' + (pos === 0 ? 'disabled' : '') + '>▲</button><button class="btn sm" data-dn="' + pos + '" ' + (pos === n - 1 ? 'disabled' : '') + '>▼</button></div>';
       }).join('');
       return right;
@@ -3847,22 +3867,33 @@ window.X = {
       if (u) { var i = +u.dataset.up; var t = cur[i]; cur[i] = cur[i - 1]; cur[i - 1] = t; }
       else if (d) { var j = +d.dataset.dn; var t2 = cur[j]; cur[j] = cur[j + 1]; cur[j + 1] = t2; }
       else return;
-      api.save({ cur: cur }); draw(false); $('#out', m).innerHTML = '';
+      reveal = false; api.save({ cur: cur, tries: tries }); draw(false); $('#out', m).innerHTML = '';
     });
-    $('#chk', m).onclick = function () { var r = draw(true); $('#sc', m).textContent = r + '/' + n; finish(api, L, r === n, $('#out', m)); };
+    $('#chk', m).onclick = function () {
+      var good = cur.every(function (v, i) { return v === i; }), k = good ? 0 : countMiss(tries, 'all', cur.join(), true);
+      reveal = false; api.save({ cur: cur, tries: tries });
+      var r = draw(true); $('#sc', m).textContent = r + '/' + n; finish(api, L, r === n, $('#out', m), 'Steps marked red are in the wrong place.<div style="margin-top:6px">' + missLine(k, '') + '</div>');
+      var b = $('#out [data-reveal]', m); if (b) b.onclick = function () { reveal = true; draw(true); b.remove(); };
+    };
     common(m, L, api, function () { renderOrder(m, L, api, true); });
   }
 
   // ---------------- CALC ----------------
   function num(v) { var t = String(v).replace(/[$,%\s]/g, ''); return t === '' ? NaN : +t; }
   function renderCalc(m, L, api, fresh) {
-    var saved = fresh ? null : api.load(), vals = saved && saved.vals ? saved.vals : {};
+    var saved = fresh ? null : api.load(), vals = saved && saved.vals ? saved.vals : {}, tries = saved && saved.tries ? saved.tries : {};
     m.innerHTML = head(L, api, 'PBQ') + '<div class="pbq">' + L.fields.map(function (f, i) {
       var txt = typeof f.a === 'string';
       return '<div class="pbq-row" data-i="' + i + '"><div class="it">' + f.label + '</div><input class="num"' + (txt ? ' autocapitalize="none" autocorrect="off" spellcheck="false"' : ' inputmode="decimal"') + ' data-f="' + i + '" placeholder="' + esc(f.unit || (txt ? 'answer' : 'number')) + '" value="' + esc(vals[i] || '') + '"><div class="why small" style="flex-basis:100%;display:none"></div></div>';
     }).join('') + '</div><div class="row" style="margin-top:10px"><button class="btn pri" id="chk">Check</button><span class="chip" id="sc"></span></div><div id="out" style="margin-top:10px"></div>' +
       '<p class="dim small">Enter plain numbers ($ and commas are fine). Answers within ' + (L.tolPct || 1) + '% are accepted.</p>';
-    m.querySelectorAll('[data-f]').forEach(function (inp) { inp.oninput = function () { vals[inp.dataset.f] = inp.value; api.save({ vals: vals }); inp.closest('.pbq-row').classList.remove('ok', 'bad'); }; });
+    m.querySelectorAll('[data-f]').forEach(function (inp) { inp.oninput = function () { vals[inp.dataset.f] = inp.value; api.save({ vals: vals, tries: tries }); var r = inp.closest('.pbq-row'); r.classList.remove('ok', 'bad'); r.querySelector('.why').style.display = 'none'; }; });
+    m.querySelector('.pbq').addEventListener('click', function (e) {
+      if (!e.target.closest('[data-reveal]')) return;
+      var r = e.target.closest('.pbq-row'), i = +r.dataset.i, f = L.fields[i];
+      vals[i] = ''; r.querySelector('input').value = ''; api.save({ vals: vals, tries: tries });
+      r.querySelector('.why').innerHTML = '<b>Answer: ' + esc(f.show || f.a) + '.</b> ' + (f.why || '') + ' <span class="muted">Now work it yourself. This hides when you type.</span>';
+    });
     $('#chk', m).onclick = function () {
       var right = 0;
       L.fields.forEach(function (f, i) {
@@ -3876,8 +3907,11 @@ window.X = {
         }
         if (ok) right++;
         r.classList.toggle('ok', ok); r.classList.toggle('bad', !ok);
-        var w = r.querySelector('.why'); w.style.display = 'block'; w.innerHTML = (ok ? '<span style="color:var(--ok)">✓</span> ' : '<span style="color:var(--bad)">✗ Expected ' + esc(f.show || f.a) + '.</span> ') + (f.why || '');
+        var w = r.querySelector('.why'); w.style.display = 'block'; if (ok) { w.innerHTML = '<span style="color:var(--ok)">✓</span> ' + (f.why || ''); return; }
+        var raw = String(vals[i] || '').trim(), nv = num(raw);
+        w.innerHTML = missLine(countMiss(tries, i, raw, !!raw), typeof f.a === 'string' || isNaN(nv) ? '' : (nv > f.a ? 'Too high.' : 'Too low.'));
       });
+      api.save({ vals: vals, tries: tries });
       $('#sc', m).textContent = right + '/' + L.fields.length;
       finish(api, L, right === L.fields.length, $('#out', m));
     };
@@ -3928,7 +3962,7 @@ window.X = {
       $('#sc', m).textContent = right + '/' + L.tests.length + ' flows';
       var extra = L.maxRules && rules.filter(function (r) { return r.src && r.dst && r.act; }).length > L.maxRules;
       if (extra && right === L.tests.length) { $('#out', m).innerHTML = '<div class="explain"><b class="v" style="color:var(--lock)">Works, but too many rules.</b><div>Every flow behaves correctly, but use ' + L.maxRules + ' rules or fewer — simplify (one rule can cover a whole subnet, and the implicit deny already blocks everything else).</div></div>'; return; }
-      finish(api, L, right === L.tests.length, $('#out', m));
+      finish(api, L, right === L.tests.length, $('#out', m), 'Flows marked red behave wrong. Work out which rule caused it, fix it, and test again.');
     };
     common(m, L, api, function () { renderAcl(m, L, api, true); });
   }

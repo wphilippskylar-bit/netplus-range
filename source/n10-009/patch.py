@@ -246,5 +246,79 @@ rep("""['gate', x.passed ? gname + ' ✓' : gname + ' 🔒']];
     if (!(s.labs || []).length) tabs.splice(3, 1);
     if (!s.cards.length) tabs.splice(1, 1);""")
 
+# 9) PBQ labs make you recall: a miss never prints the answer. Miss 1 = wrong, miss 2 = a nudge, miss 3 = a "Show answer"
+#    button. The explanation stays hidden until the row is right or revealed, and a revealed row must be answered again.
+rep("""  function finish(api, L, allOk, out) {""",
+"""  var MISSES = 3;
+  function missLine(n, nudge) {
+    var left = MISSES - n;
+    return '<span style="color:var(--bad)">✗ ' + (n < 1 ? 'Not answered yet.' : 'Not it.') + '</span> ' + (n >= 2 && nudge ? nudge + ' ' : '') +
+      (n < 1 ? '' : (left > 0 ? '<span class="muted">Try again from memory. Answer unlocks after ' + left + ' more miss' + (left === 1 ? '' : 'es') + '.</span>' : '<button class="btn sm ghost" data-reveal>Show answer</button>'));
+  }
+  // counts a miss only when the answer is filled in and differs from the last one checked, so tapping Check twice does not unlock it
+  function countMiss(T, k, sig, filled) { var t = T[k] = T[k] || { n: 0, last: null }; if (filled && t.last !== sig) { t.n++; t.last = sig; } return t.n; }
+  function finish(api, L, allOk, out, msg) {""")
+rep("""<div>Rows marked red are wrong. Read the explanation on each, fix them, and check again.</div></div>';""",
+"""<div>' + (msg || 'Rows marked red are wrong. Fix them from memory and check again. The explanation shows once a row is right.') + '</div></div>';""")
+
+# match
+rep("""    var picks = saved && saved.picks ? saved.picks : {};
+""", """    var picks = saved && saved.picks ? saved.picks : {}, tries = saved && saved.tries ? saved.tries : {};
+""")
+rep("""api.save({ order: order, picks: picks }); }""", """api.save({ order: order, picks: picks, tries: tries }); }""")
+rep("""picks[ii][+sel.dataset.c] = sel.value; r.classList.remove('ok', 'bad'); persist(); });""",
+"""picks[ii][+sel.dataset.c] = sel.value; r.classList.remove('ok', 'bad'); r.querySelector('.why').style.display = 'none'; persist(); });
+    function shown(it) { return (Array.isArray(it.a) ? it.a : [it.a]).map(function (a) { return Array.isArray(a) ? a[0] : a; }).join(' · '); }
+    rows.addEventListener('click', function (e) {
+      if (!e.target.closest('[data-reveal]')) return;
+      var r = e.target.closest('.pbq-row'), ii = +r.dataset.i, it = L.items[ii];
+      picks[ii] = []; r.querySelectorAll('select').forEach(function (x) { x.value = ''; }); persist();
+      r.querySelector('.why').innerHTML = '<b>Answer: ' + esc(shown(it)) + '.</b> ' + (it.why || '') + ' <span class="muted">Now pick it yourself. This hides when you start.</span>';
+    });""")
+rep("""        w.innerHTML = (ok ? '<span style="color:var(--ok)">✓</span> ' : '<span style="color:var(--bad)">✗ Answer: ' + esc(ans.map(function (a) { return Array.isArray(a) ? a[0] : a; }).join(' · ')) + '.</span> ') + (it.why || '');
+      });""",
+"""        if (ok) { w.innerHTML = '<span style="color:var(--ok)">✓</span> ' + (it.why || ''); return; }
+        var good = [], off = [];
+        ans.forEach(function (a, ci) { (((Array.isArray(a) ? a.indexOf(p[ci]) >= 0 : p[ci] === a)) ? good : off).push(cols[ci].name); });
+        w.innerHTML = missLine(countMiss(tries, ii, JSON.stringify(p), ans.every(function (_, ci) { return !!p[ci]; })), good.length ? esc(good.join(', ')) + ' is right; look again at ' + esc(off.join(', ')) + '.' : '');
+      });
+      persist();""")
+
+# order
+rep("""    function draw(checked) {
+      var right = 0;""", """    var tries = saved && saved.tries ? saved.tries : {}, reveal = false;
+    function draw(checked) {
+      var right = 0, miss = tries.all ? tries.all.n : 0;""")
+rep("""(checked && L.items[ii].why ? '<div class="small muted" style="margin-top:4px">' + (ok ? '✓ ' : '✗ belongs at step ' + (ii + 1) + '. ') + L.items[ii].why + '</div>' : '')""",
+"""(checked && (ok ? L.items[ii].why : (reveal || miss >= 2)) ? '<div class="small muted" style="margin-top:4px">' + (ok ? '✓ ' + L.items[ii].why : (reveal ? '✗ belongs at step ' + (ii + 1) + '. ' + (L.items[ii].why || '') : '✗ should be ' + (ii < pos ? 'earlier ▲' : 'later ▼'))) + '</div>' : '')""")
+rep("""      api.save({ cur: cur }); draw(false); $('#out', m).innerHTML = '';""", """      reveal = false; api.save({ cur: cur, tries: tries }); draw(false); $('#out', m).innerHTML = '';""")
+rep("""    $('#chk', m).onclick = function () { var r = draw(true); $('#sc', m).textContent = r + '/' + n; finish(api, L, r === n, $('#out', m)); };""",
+"""    $('#chk', m).onclick = function () {
+      var good = cur.every(function (v, i) { return v === i; }), k = good ? 0 : countMiss(tries, 'all', cur.join(), true);
+      reveal = false; api.save({ cur: cur, tries: tries });
+      var r = draw(true); $('#sc', m).textContent = r + '/' + n; finish(api, L, r === n, $('#out', m), 'Steps marked red are in the wrong place.<div style="margin-top:6px">' + missLine(k, '') + '</div>');
+      var b = $('#out [data-reveal]', m); if (b) b.onclick = function () { reveal = true; draw(true); b.remove(); };
+    };""")
+
+# calc
+rep("""vals = saved && saved.vals ? saved.vals : {};""", """vals = saved && saved.vals ? saved.vals : {}, tries = saved && saved.tries ? saved.tries : {};""")
+rep("""api.save({ vals: vals }); inp.closest('.pbq-row').classList.remove('ok', 'bad'); }; });""",
+"""api.save({ vals: vals, tries: tries }); var r = inp.closest('.pbq-row'); r.classList.remove('ok', 'bad'); r.querySelector('.why').style.display = 'none'; }; });
+    m.querySelector('.pbq').addEventListener('click', function (e) {
+      if (!e.target.closest('[data-reveal]')) return;
+      var r = e.target.closest('.pbq-row'), i = +r.dataset.i, f = L.fields[i];
+      vals[i] = ''; r.querySelector('input').value = ''; api.save({ vals: vals, tries: tries });
+      r.querySelector('.why').innerHTML = '<b>Answer: ' + esc(f.show || f.a) + '.</b> ' + (f.why || '') + ' <span class="muted">Now work it yourself. This hides when you type.</span>';
+    });""")
+rep("""w.innerHTML = (ok ? '<span style="color:var(--ok)">✓</span> ' : '<span style="color:var(--bad)">✗ Expected ' + esc(f.show || f.a) + '.</span> ') + (f.why || '');
+      });""",
+"""if (ok) { w.innerHTML = '<span style="color:var(--ok)">✓</span> ' + (f.why || ''); return; }
+        var raw = String(vals[i] || '').trim(), nv = num(raw);
+        w.innerHTML = missLine(countMiss(tries, i, raw, !!raw), typeof f.a === 'string' || isNaN(nv) ? '' : (nv > f.a ? 'Too high.' : 'Too low.'));
+      });
+      api.save({ vals: vals, tries: tries });""")
+# acl keeps its per-flow result (that is the test output, not the rule), with its own wording
+rep("""      finish(api, L, right === L.tests.length, $('#out', m));""", """      finish(api, L, right === L.tests.length, $('#out', m), 'Flows marked red behave wrong. Work out which rule caused it, fix it, and test again.');""")
+
 open(SRC, 'w').write(s)
 print('ok', len(s))
